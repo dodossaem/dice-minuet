@@ -14,3 +14,5 @@ table.cmp { border-collapse: collapse; width: 100%; font-size: .88rem; }
 .cmp th { background: var(--bg); }
 .cmp td.wrap { white-space: normal; min-width: 180px; }
 .foot a { color: var(--primary); }
+.warn-box { background: var(--red-soft); border-left: 6px solid var(--coral); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
+.warn-box ul { margin: 6px 0 0; padding-left: 20px; }

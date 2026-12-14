@@ -5,7 +5,7 @@ import './style.css'
 import { $, $$, stopAll } from './ui.js'
 import { state } from './state.js'
 import * as Store from './store.js'
-import { openMe, updateMe, setOnMeChange } from './me.js'
+import { openMe, updateMe, setOnMeChange, hasRoster } from './me.js'
 import { renderCompose } from './compose.js'
 import { renderMood } from './mood.js'
 import { renderScene } from './scene.js'
@@ -50,4 +50,5 @@ setOnMeChange(renderTab)
 if (state.me && Store.mode() === 'local') Store.seedDemo(state.me.classCode)
 updateMe()
 renderTab()
-if (!state.me) openMe()
+// 처음이거나, 이름 칸이 생기기 전에 들어온 학생은 이름을 한 번 입력
+if (!hasRoster()) openMe()

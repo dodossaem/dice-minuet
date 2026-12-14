@@ -44,7 +44,10 @@ src/notation.js  SVG 악보 (reference에서 옮김)
 
 - `.env.example`을 복사해 `.env`를 만들고 `VITE_FIREBASE_*` 값을 넣습니다. `.env`는 Git에 올리지 않습니다.
 - Netlify에는 Site configuration > Environment variables에 같은 이름으로 넣습니다 (빌드할 때 코드에 들어감).
-- 컬렉션은 `reference/README.md`의 '저장하는 데이터' 표를 따르고, Firestore 규칙도 그 문서의 규칙을 씁니다.
+- 컬렉션은 `reference/README.md`의 '저장하는 데이터' 표를 따릅니다. Firestore 규칙은 루트의 `firestore.rules`(관리자 UID 자리 표시 포함)를 씁니다.
+- **학생 이름은 `roster` 컬렉션에만** 저장합니다 (필드: classCode, group, num, who, name, ts). 누구나 추가, 읽기는 관리자만.
+  다른 컬렉션과 `state.me`, localStorage에는 이름을 넣지 않고 `who`('1모둠-2번')만 씁니다. 학생 화면에는 이름을 보여 주지 않습니다.
+- 교사 화면은 roster로 `1모둠-2번 (이름)`을 붙이고, 같은 반·모둠·번호에 이름이 여럿이면 위쪽에 경고합니다.
 
 ## 빌드 및 배포
 
