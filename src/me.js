@@ -1,0 +1,70 @@
+/* 반·모둠·번호 입력 (로그인 없음, 이름은 저장하지 않음) */
+import { $, esc, lsSet, toast } from './ui.js'
+import { state, who, resetForMe } from './state.js'
+import * as Store from './store.js'
+
+let onChange = async () => {}
+export function setOnMeChange(fn) {
+  onChange = fn
+}
+
+export function openMe() {
+  const me = state.me || { classCode: '', group: '1모둠', num: 1 }
+  const groups = Array.from({ length: 8 }, (_, i) => `${i + 1}모둠`)
+  const m = $('#modal')
+  m.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="meTitle">
+    <h2 id="meTitle">👋 반과 모둠을 알려 주세요</h2>
+    <p class="muted">이름은 저장하지 않아요. 선생님이 알려 준 반 코드를 써요.</p>
+    <label>반 코드 <input id="meClass" placeholder="예: 3-2" value="${esc(me.classCode)}" maxlength="12"></label>
+    <div class="row2">
+      <label>모둠 <select id="meGroup">${groups.map((g) => `<option ${g === me.group ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
+      <label>모둠 안 번호 <select id="meNum">${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}" ${n == me.num ? 'selected' : ''}>${n}번</option>`).join('')}</select></label>
+    </div>
+    ${Store.mode() === 'local' ? '<p class="note">🧪 지금은 <b>체험 모드</b>예요. 이 기기에만 저장되고, 퀴즈와 결과 화면을 미리 볼 수 있게 예시 모둠(A~F모둠) 기록이 함께 들어가요.</p>' : ''}
+    <div class="actions">
+      ${state.me ? '<button class="btn ghost" id="meCancel" type="button">닫기</button>' : ''}
+      <button class="btn primary" id="meOk" type="button">시작하기</button>
+    </div>
+  </div>`
+  m.hidden = false
+  $('#meClass').focus()
+
+  const cancel = $('#meCancel')
+  if (cancel) cancel.onclick = () => { m.hidden = true }
+
+  const ok = async () => {
+    const classCode = $('#meClass').value.trim()
+    if (!classCode) {
+      $('#meClass').focus()
+      return
+    }
+    state.me = { classCode, group: $('#meGroup').value, num: +$('#meNum').value }
+    lsSet('dsm-me', state.me)
+    if (Store.mode() === 'local') Store.seedDemo(classCode)
+    m.hidden = true
+    resetForMe()
+    updateMe()
+    await onChange()
+  }
+  $('#meOk').onclick = ok
+  $('#meClass').onkeydown = (e) => { if (e.key === 'Enter') ok() }
+}
+
+export function updateMe() {
+  $('#meBtn').textContent = state.me ? `${state.me.classCode} · ${who()}` : '반·모둠 정하기'
+  const badge = $('#modeBadge')
+  if (Store.mode() !== 'local') {
+    badge.textContent = '☁️ 반 전체 공유 중'
+    return
+  }
+  badge.innerHTML = `🧪 체험 모드 (이 기기에만 저장) ${state.me ? '<button class="linkbtn" id="clearSample" type="button">예시 데이터 지우기</button>' : ''}`
+  const cs = $('#clearSample')
+  if (cs) {
+    cs.onclick = async () => {
+      Store.clearSamples(state.me.classCode)
+      resetForMe()
+      toast('예시 데이터를 지웠어요.')
+      await onChange()
+    }
+  }
+}

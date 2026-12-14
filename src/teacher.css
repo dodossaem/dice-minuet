@@ -1,0 +1,16 @@
+/* 교사 화면 전용 (공통 디자인은 style.css) */
+.account { display: flex; gap: 8px; align-items: center; font-size: .88rem; color: var(--muted); }
+.account img { width: 28px; height: 28px; border-radius: 50%; }
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.toolbar select { width: auto; min-width: 120px; }
+.narrow { max-width: 420px; margin: 24px auto; }
+.btn-row.center { justify-content: center; }
+.uid { font-family: ui-monospace, Consolas, monospace; background: var(--bg); padding: 6px 10px; border-radius: 8px; word-break: break-all; user-select: all; }
+.stat { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.stat span { background: var(--card); border-radius: 999px; padding: 4px 12px; box-shadow: var(--shadow); font-size: .88rem; }
+.table-wrap { overflow-x: auto; }
+table.cmp { border-collapse: collapse; width: 100%; font-size: .88rem; }
+.cmp th, .cmp td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; white-space: nowrap; vertical-align: top; }
+.cmp th { background: var(--bg); }
+.cmp td.wrap { white-space: normal; min-width: 180px; }
+.foot a { color: var(--primary); }

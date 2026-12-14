@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>주사위 미뉴에트, 장면의 음악이 되다</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">🎲</span>
+        <div>
+          <h1>주사위 미뉴에트</h1>
+          <p class="sub">장면의 음악이 되다</p>
+        </div>
+      </div>
+      <button id="meBtn" class="me-chip" type="button">반·모둠 정하기</button>
+    </header>
+
+    <nav class="tabs" id="tabs" role="tablist">
+      <button data-tab="compose" class="tab active" role="tab" type="button"><span class="lesson">1차시</span>🎲 주사위 작곡</button>
+      <button data-tab="mood" class="tab" role="tab" type="button"><span class="lesson">2차시</span>🎨 분위기 바꾸기</button>
+      <button data-tab="scene" class="tab" role="tab" type="button"><span class="lesson">3차시</span>🎬 장면 음악</button>
+      <button data-tab="quiz" class="tab" role="tab" type="button"><span class="lesson">3차시</span>🕵️ 장면 퀴즈</button>
+      <button data-tab="result" class="tab" role="tab" type="button"><span class="lesson">3차시</span>🏆 우리 반 결과</button>
+      <button data-tab="teacher" class="tab" role="tab" type="button"><span class="lesson">교사</span>👩‍🏫 교사 화면</button>
+    </nav>
+
+    <main id="main">
+      <section id="tab-compose" class="panel active"></section>
+      <section id="tab-mood" class="panel"></section>
+      <section id="tab-scene" class="panel"></section>
+      <section id="tab-quiz" class="panel"></section>
+      <section id="tab-result" class="panel"></section>
+      <section id="tab-teacher" class="panel"></section>
+    </main>
+
+    <footer class="foot">
+      <span id="modeBadge"></span>
+      <span>선율·반주: 수업용 창작 · 활동 아이디어: 모차르트로 전해지는 「음악 주사위 놀이」(K.516f)</span>
+    </footer>
+
+    <div id="modal" class="modal" hidden></div>
+    <div id="toast" class="toast" hidden></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
