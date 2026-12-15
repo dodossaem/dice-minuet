@@ -80,7 +80,7 @@ export const FRAGMENTS = [
 // 음악 요소와 선택값. 첫 번째 값이 '원곡' 설정입니다.
 export const ELEMENTS = [
   { key: 'tempo', name: '빠르기', icon: '⏱', options: [
-    { v: 'mid', label: '보통 (♩=80)' }, { v: 'slow', label: '느리게 (♩=60)' }, { v: 'fast', label: '빠르게 (♩=132)' }] },
+    { v: 'mid', label: '보통 (♩=100)' }, { v: 'slow', label: '느리게 (♩=60)' }, { v: 'fast', label: '빠르게 (♩=132)' }] },
   { key: 'mode', name: '조성', icon: '🎼', options: [
     { v: 'major', label: '장조' }, { v: 'minor', label: '단조' }] },
   { key: 'dyn', name: '셈여림', icon: '🔊', options: [
@@ -96,7 +96,7 @@ export const ELEMENTS = [
 export const DEFAULT_SETTINGS = {};
 ELEMENTS.forEach(e => { DEFAULT_SETTINGS[e.key] = e.options[0].v; });
 
-export const TEMPO_BPM = { slow: 60, mid: 80, fast: 132 };
+export const TEMPO_BPM = { slow: 60, mid: 100, fast: 132 };
 export const DYN_GAIN = { pp: 0.18, p: 0.32, mf: 0.65, f: 1.0, ff: 1.3 };
 export const REG_SHIFT = { low: -12, mid: 0, high: 12 };
 
@@ -104,7 +104,7 @@ export const REG_SHIFT = { low: -12, mid: 0, high: 12 };
  * 빠르기는 숫자(♩=52~168, 다섯 단계). 예전 기록의 'slow'·'mid'·'fast'나 슬라이더 숫자도 그대로 읽음.
  * q: 요소 이름 아래 작은 질문, sub: 선택지 옆 작은 설명
  */
-export const TEMPO_MIN = 50;
+export const TEMPO_MIN = 40;
 export const TEMPO_MAX = 200;
 export const ARR_ELEMENTS = [
   { key: 'tempo', name: '빠르기', q: '얼마나 빠르게?', icon: '⏱', options: [
@@ -139,7 +139,7 @@ export const ARR_ELEMENTS = [
 ];
 // 원곡 설정 (편곡을 시작할 때, '원곡으로 되돌리기')
 export const ARR_DEFAULTS = {
-  tempo: 80, dyn: 'mf', dynChange: 'none', mode: 'major', acc: 'waltz',
+  tempo: 100, dyn: 'mf', dynChange: 'none', mode: 'major', acc: 'waltz',
   timbre: 'piano', accTimbre: 'piano', melReg: 'mid', art: 'normal', rev: 'none',
 };
 
@@ -147,7 +147,7 @@ export const tempoBpm = v => {
   if (typeof v === 'number' && isFinite(v)) return v;
   if (TEMPO_BPM[v]) return TEMPO_BPM[v];
   const n = Number(v);
-  return isFinite(n) && n > 0 ? n : 80;
+  return isFinite(n) && n > 0 ? n : 100;
 };
 /* 2차시·예전 형식 설정도 지금 3차시 형식으로 (없는 요소는 원곡 값)
  *  예전 셈여림 'cresc'(p→f)·'decresc'(f→p) → 셈여림 + 셈여림 변화
@@ -170,7 +170,7 @@ export const normalizeSettings = s => {
   }
   const n = Object.assign({}, ARR_DEFAULTS, src);
   // 예전 빠르기 단계(52·76·100·168)는 새 표준 빠르기로 맞춤
-  const OLD_TEMPO = { 52: 50, 76: 72, 100: 80, 168: 184 };
+  const OLD_TEMPO = { 52: 50, 76: 72, 168: 184 };
   if (OLD_TEMPO[n.tempo]) n.tempo = OLD_TEMPO[n.tempo];
   n.tempo = Math.max(TEMPO_MIN, Math.min(TEMPO_MAX, Math.round(tempoBpm(n.tempo))));
   return n;

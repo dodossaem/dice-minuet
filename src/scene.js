@@ -260,9 +260,26 @@ function bindStep2(p, st) {
 function controlHTML(e, st) {
   const v = st.settings[e.key]
   const changed = v !== ARR_DEFAULTS[e.key]
+  if (e.key === 'tempo') return tempoHTML(e, v, changed)
   return `<div class="el-row ${changed ? 'changed' : ''}" role="group" aria-labelledby="el-${e.key}">
     <div class="el-label"><b id="el-${e.key}">${e.name}</b>${changed ? ' <span class="chg-tag">바뀜</span>' : ''}<span class="el-q">${e.q}</span></div>
     <div class="opt-grid">${e.options.map((o) => `<button type="button" class="opt ${v === o.v ? 'on' : ''}" data-el="${e.key}" data-v="${o.v}" aria-pressed="${v === o.v}">${o.label}${o.sub ? ` <small>${o.sub}</small>` : ''}</button>`).join('')}</div>
+  </div>`
+}
+// 빠르기: 밀어서 고르는 막대. 막대 아래에 빠르기말이 그 빠르기 자리에 적혀 있음
+const T_MIN = 40, T_MAX = 200
+const tPos = (bpm) => ((bpm - T_MIN) / (T_MAX - T_MIN)) * 100
+function tempoHTML(e, v, changed) {
+  const bpm = Math.round(Number(v) || ARR_DEFAULTS.tempo)
+  return `<div class="el-row ${changed ? 'changed' : ''}" role="group" aria-labelledby="el-tempo">
+    <div class="el-label"><b id="el-tempo">${e.name}</b>${changed ? ' <span class="chg-tag">바뀜</span>' : ''}<span class="el-q">${e.q}</span></div>
+    <div class="tempo-ctl" style="flex:1;min-width:220px;padding:4px 10px 0">
+      <div style="font-weight:700;margin-bottom:2px">♩ = <span id="tempoNum">${bpm}</span></div>
+      <input type="range" id="tempoRange" min="${T_MIN}" max="${T_MAX}" step="1" value="${bpm}" aria-label="빠르기 (한 박에 몇 번)" style="width:100%">
+      <div style="position:relative;height:34px;font-size:12px;line-height:1.25">
+        ${e.options.map((o) => `<span style="position:absolute;left:${tPos(o.v)}%;transform:translateX(-50%);text-align:center;white-space:nowrap;color:var(--ink-soft,#6b5d52)">│<br><b>${o.sub.split(' ')[0]}</b> ${o.v}</span>`).join('')}
+      </div>
+    </div>
   </div>`
 }
 // 3차시 요소를 2차시 기록의 요소 이름으로 (선율 높이 → 음역, 셈여림 변화 → 셈여림, 반주 악기 → 음색)
@@ -353,6 +370,11 @@ function bindStep3(p, st, sceneId) {
       $(`#tab-scene .opt[data-el="${k}"][data-v="${v}"]`)?.focus() // 다시 그린 뒤에도 누른 자리에 그대로
     }
   })
+  const tr = $('#tempoRange', p)
+  if (tr) {
+    tr.oninput = () => { stopAll(); st.settings.tempo = +tr.value; $('#tempoNum', p).textContent = tr.value }
+    tr.onchange = async () => { st.settings.tempo = +tr.value; await renderScene(); $('#tab-scene #tempoRange')?.focus() }
+  }
   $('#scReset', p).onclick = () => { stopAll(); st.settings = { ...ARR_DEFAULTS }; renderScene() }
 
   const done = () => { drawStaff(null); setNow('') }
