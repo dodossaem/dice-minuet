@@ -76,27 +76,27 @@ export function seedDemo(classCode) {
   const D = ARR_DEFAULTS;
 
   const plans = {
-    musicbox:    { emotion: '신비로운', settings: { tempo: 132, dyn: 'p', art: 'staccato', melReg: 'high', timbre: 'musicbox', accTimbre: 'harp', rev: 'room' },
-      reasons: { tempo: '빠르게 해서 인형이 빙글빙글 도는 느낌을 냈다.', art: '스타카토로 끊으니 태엽 인형이 톡톡 움직이는 것 같았다.', melReg: '한 옥타브 위로 하니 작고 귀여운 느낌이 났다.', timbre: '오르골 소리 그대로가 장면에 딱 맞았다.', accTimbre: '하프 반주가 반짝이는 상자 같았다.', rev: '작은 방 울림으로 상자 안에서 울리는 느낌을 냈다.' } },
-    rainbye:     { emotion: '슬픈', settings: { tempo: 76, dyn: 'mf', dynChange: 'dim', art: 'legato', mode: 'relminor', timbre: 'violin', accTimbre: 'strings', acc: 'sustain', rev: 'room' },
-      reasons: { tempo: '느리게 해서 천천히 걸어가는 느낌을 냈다.', dynChange: '점점 여리게 해서 친구가 멀어지는 것 같게 했다.', art: '레가토로 이어서 아쉬운 마음이 이어지게 했다.', mode: '가단조로 하니 슬퍼졌다.', timbre: '바이올린 소리가 쓸쓸했다.' } },
-    ball:        { emotion: '웅장한', settings: { tempo: 132, dyn: 'ff', timbre: 'trumpet', accTimbre: 'strings', rev: 'hall' },
-      reasons: { tempo: '빠르게 해서 춤추는 발걸음처럼 했다.', dyn: '아주 세게 해서 화려한 느낌을 냈다.', timbre: '트럼펫이 궁전 연주 같았다.', accTimbre: '현악 합주가 궁전 오케스트라 같았다.', rev: '큰 홀 울림으로 넓은 궁전을 표현했다.' } },
+    musicbox:    { emotion: '신비로운', settings: { tempo: 132, dyn: 'p', art: 'staccato', melReg: 'high', timbre: 'musicbox', accTimbre: 'marimba', rev: 'room' },
+      reasons: { tempo: '빠르게 해서 인형이 빙글빙글 도는 느낌을 냈다.', art: '스타카토로 끊으니 태엽 인형이 톡톡 움직이는 것 같았다.', melReg: '한 옥타브 위로 하니 작고 귀여운 느낌이 났다.', timbre: '오르골 소리 그대로가 장면에 딱 맞았다.', accTimbre: '마림바 반주가 통통 튀는 태엽 소리 같았다.', rev: '작은 방 울림으로 상자 안에서 울리는 느낌을 냈다.' } },
+    rainbye:     { emotion: '슬픈', settings: { tempo: 76, dyn: 'mf', dynChange: 'dim', art: 'legato', mode: 'relminor', timbre: 'flute', accTimbre: 'organ', acc: 'sustain', rev: 'room' },
+      reasons: { tempo: '느리게 해서 천천히 걸어가는 느낌을 냈다.', dynChange: '점점 여리게 해서 친구가 멀어지는 것 같게 했다.', art: '레가토로 이어서 아쉬운 마음이 이어지게 했다.', mode: '가단조로 하니 슬퍼졌다.', timbre: '플루트 소리가 쓸쓸했다.' } },
+    ball:        { emotion: '웅장한', settings: { tempo: 132, dyn: 'ff', timbre: 'trumpet', accTimbre: 'organ', rev: 'hall' },
+      reasons: { tempo: '빠르게 해서 춤추는 발걸음처럼 했다.', dyn: '아주 세게 해서 화려한 느낌을 냈다.', timbre: '트럼펫이 궁전 연주 같았다.', accTimbre: '오르간 반주가 궁전 홀처럼 웅장했다.', rev: '큰 홀 울림으로 넓은 궁전을 표현했다.' } },
     mansion:     { emotion: '무서운', settings: { tempo: 50, dyn: 'pp', mode: 'cminor', melReg: 'low', timbre: 'organ', accTimbre: 'organ', acc: 'sustain', rev: 'cave' },
       reasons: { mode: '다단조로 바꾸면 어두워졌다.', dyn: '아주 여리게 해서 몰래 걷는 느낌을 냈다.', melReg: '한 옥타브 아래로 하면 무겁고 무서워졌다.', timbre: '오르간 소리가 낡은 저택 같았다.', rev: '동굴 울림이 텅 빈 복도처럼 들렸다.' } },
     latemorning: { emotion: '긴장된', settings: { tempo: 184, dyn: 'p', dynChange: 'cresc', art: 'staccato', timbre: 'xylo', accTimbre: 'marimba' },
       reasons: { tempo: '아주 빠르게 해서 허둥지둥 뛰는 느낌을 냈다.', dynChange: '점점 세게 해서 점점 급해지게 했다.', art: '스타카토가 종종걸음처럼 들렸다.', timbre: '실로폰 소리가 통통 튀었다.', accTimbre: '마림바 반주가 발걸음 같았다.' } },
-    snowforest:  { emotion: '평화로운', settings: { tempo: 76, dyn: 'p', art: 'legato', melReg: 'high', timbre: 'glock', accTimbre: 'harp', acc: 'arp', rev: 'hall' },
+    snowforest:  { emotion: '평화로운', settings: { tempo: 76, dyn: 'p', art: 'legato', melReg: 'high', timbre: 'glock', accTimbre: 'piano', acc: 'arp', rev: 'hall' },
       reasons: { tempo: '느리게 해서 조용히 걷는 느낌을 냈다.', dyn: '여리게 해서 고요하게 했다.', melReg: '높은 음이 눈송이처럼 들렸다.', timbre: '글로켄슈필 소리가 눈 내리는 것 같았다.', acc: '펼침화음이 눈이 사르르 내리는 것 같았다.', rev: '울림을 넣어 넓은 숲을 표현했다.' } }
   };
   // 헷갈리기 쉬운 장면과, 그때 듣는 사람이 남기는 이유
   const confuse = {
     musicbox:    { alt: 'snowforest', p: 0.3, fb: [['timbre', '오르골 소리가 눈송이 내리는 것처럼 들렸다.'], ['melReg', '높은 음이 반짝여서 겨울 숲 같았다.'], ['rev', '울림이 있어서 넓은 곳처럼 느껴졌다.']] },
-    rainbye:     { alt: 'mansion', p: 0.3, fb: [['mode', '단조라서 슬프기보다 으스스했다.'], ['timbre', '바이올린 소리가 무섭게 들렸다.'], ['timbre', '나는 공포 영화를 자주 봐서 현악기 소리만 나오면 무섭게 느껴진다.']] },
+    rainbye:     { alt: 'mansion', p: 0.3, fb: [['mode', '단조라서 슬프기보다 으스스했다.'], ['timbre', '플루트 소리가 무섭게 들렸다.'], ['timbre', '나는 공포 영화를 자주 봐서 관악기 소리만 길게 나와도 무섭게 느껴진다.']] },
     ball:        { alt: 'award', p: 0.35, fb: [['dyn', '아주 세고 화려해서 시상식 같았다.'], ['rev', '큰 홀 울림이 체육관 같았다.'], ['tempo', '빨라서 신나는 축하 장면 같았다.']] },
     mansion:     { alt: 'rainbye', p: 0.25, fb: [['tempo', '느려서 무섭기보다 슬펐다.'], ['timbre', '오르간이 슬픈 노래 같았다.']] },
     latemorning: { alt: 'award', p: 0.3, fb: [['tempo', '아주 빨라서 운동회 같았다.'], ['dynChange', '점점 세져서 응원하는 느낌이었다.']] },
-    snowforest:  { alt: 'hammock', p: 0.4, fb: [['tempo', '느리고 조용해서 잠드는 장면 같았다.'], ['timbre', '하프 소리가 자장가처럼 들렸다.'], ['acc', '펼침화음이 해먹이 흔들리는 것 같았다.']] }
+    snowforest:  { alt: 'hammock', p: 0.4, fb: [['tempo', '느리고 조용해서 잠드는 장면 같았다.'], ['timbre', '글로켄슈필 소리가 자장가처럼 들렸다.'], ['acc', '펼침화음이 해먹이 흔들리는 것 같았다.']] }
   };
 
   const recs = { arrangements: [], guesses: [], feedback: [] };

@@ -354,10 +354,14 @@ export function play(song, opts) {
     return from + (to - from) * k;
   };
   setReverb(s.rev);
+  // 뺀 악기(바이올린·하프·현악)로 저장된 예전 기록은 비슷한 악기로 연주
+  const MEL_SUB = { violin: 'flute', harp: 'piano', strings: 'flute', cello: 'organ' }, ACC_SUB = { harp: 'piano', strings: 'organ', violin: 'organ', cello: 'organ' };
+  const melT = MEL_SUB[s.timbre] || s.timbre;
+  const accT = ACC_SUB[s.accTimbre || s.timbre] || s.accTimbre || melT;
   const nodes = [], timers = [];
   song.events.forEach(ev => {
     voice(ev.midi, t0 + ev.beat * spb, ev.dur * spb, {
-      vel: velAt(ev.beat), timbre: ev.part === 'acc' ? s.accTimbre || s.timbre : s.timbre, part: ev.part, list: nodes,
+      vel: velAt(ev.beat), timbre: ev.part === 'acc' ? accT : melT, part: ev.part, list: nodes,
       tail: ev.final ? FINAL_TAIL : 0, art: s.art, trem: ev.trem, crisp: ev.crisp, accent: ev.accent,
     });
   });

@@ -88,7 +88,7 @@ export const ELEMENTS = [
   { key: 'reg', name: '음역', icon: '↕', options: [
     { v: 'mid', label: '원래 음높이' }, { v: 'low', label: '한 옥타브 낮게' }, { v: 'high', label: '한 옥타브 높게' }] },
   { key: 'timbre', name: '음색', icon: '🎹', options: [
-    { v: 'piano', label: '피아노' }, { v: 'musicbox', label: '오르골' }, { v: 'strings', label: '현악기' }, { v: 'chip', label: '8비트 전자음' }] },
+    { v: 'piano', label: '피아노' }, { v: 'musicbox', label: '오르골' }, { v: 'flute', label: '플루트' }, { v: 'chip', label: '8비트 전자음' }] },
   { key: 'acc', name: '반주 형태', icon: '🥁', options: [
     { v: 'waltz', label: '쿵짝짝 (왈츠)' }, { v: 'sustain', label: '길게 지속' }, { v: 'arp', label: '분산화음 (아르페지오)' }, { v: 'none', label: '반주 없음' }] }
 ];
@@ -126,10 +126,10 @@ export const ARR_ELEMENTS = [
   { key: 'timbre', name: '선율 악기', q: '오른손 선율의 음색', icon: '🎹', options: [
     { v: 'piano', label: '피아노' }, { v: 'glock', label: '글로켄슈필' }, { v: 'xylo', label: '실로폰' }, { v: 'marimba', label: '마림바' },
     { v: 'musicbox', label: '오르골' }, { v: 'flute', label: '플루트' }, { v: 'clarinet', label: '클라리넷' }, { v: 'trumpet', label: '트럼펫' },
-    { v: 'violin', label: '바이올린' }, { v: 'harp', label: '하프' }, { v: 'organ', label: '오르간' }] },
+    { v: 'organ', label: '오르간' }] },
   { key: 'accTimbre', name: '반주 악기', q: '왼손 반주의 음색', icon: '🎻', options: [
-    { v: 'piano', label: '피아노' }, { v: 'harp', label: '하프' }, { v: 'marimba', label: '마림바' },
-    { v: 'strings', label: '현악 합주' }, { v: 'organ', label: '오르간' }] },
+    { v: 'piano', label: '피아노' }, { v: 'marimba', label: '마림바' },
+    { v: 'organ', label: '오르간' }] },
   { key: 'melReg', name: '선율 높이', q: '오른손 선율을 어디서?', icon: '↕', options: [
     { v: 'low', label: '한 옥타브 아래' }, { v: 'mid', label: '원래 높이' }, { v: 'high', label: '한 옥타브 위' }] },
   { key: 'art', name: '아티큘레이션', q: '끊을까? 이을까?', icon: '✂️', options: [
@@ -159,6 +159,10 @@ export const normalizeSettings = s => {
   if (src.dyn === 'decresc') { src.dyn = 'f'; src.dynChange = src.dynChange || 'dim'; }
   if (src.mode === 'minor') src.mode = 'cminor';
   if (src.reg && !src.melReg) src.melReg = src.reg;
+  // 뺀 악기(바이올린·하프·현악)로 저장된 예전 기록은 비슷한 악기로 바꿔 들려줌
+  const MEL_SUB = { violin: 'flute', harp: 'piano', strings: 'flute', cello: 'organ' }, ACC_SUB = { harp: 'piano', strings: 'organ', violin: 'organ', cello: 'organ' };
+  if (MEL_SUB[src.timbre]) src.timbre = MEL_SUB[src.timbre];
+  if (ACC_SUB[src.accTimbre]) src.accTimbre = ACC_SUB[src.accTimbre];
   delete src.reg;
   if (!src.accTimbre && src.timbre) {
     const acc = ARR_ELEMENTS.find(e => e.key === 'accTimbre').options;
