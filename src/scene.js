@@ -276,8 +276,9 @@ function tempoHTML(e, v, changed) {
     <div class="tempo-slider" style="flex:1 1 300px;min-width:240px;display:grid !important;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;padding:4px 14px 0">
       <div style="font-weight:700;white-space:nowrap">♩ = <span id="tempoNum">${bpm}</span></div>
       <input type="range" id="tempoRange" min="${T_MIN}" max="${T_MAX}" step="1" value="${bpm}" aria-label="빠르기 (한 박에 몇 번)" style="width:100%;grid-column:2;margin:0">
-      <div style="grid-column:2;position:relative;display:block;width:100%;height:36px;margin-top:2px;font-size:12px;line-height:1.25">
-        ${e.options.map((o) => `<span style="position:absolute;left:${tPos(o.v)}%;transform:translateX(-50%);text-align:center;white-space:nowrap;color:var(--ink-soft,#6b5d52)">│<br><b>${o.sub.split(' ')[0]}</b> ${o.v}</span>`).join('')}
+      <div style="grid-column:2;position:relative;display:block;width:100%;height:58px;margin-top:2px;font-size:11.5px;line-height:1.2">
+        ${e.options.map((o, i) => { const low = i === 1 // 가까이 붙은 Andante는 한 줄 아래에
+          return `<span style="position:absolute;top:0;left:${tPos(o.v)}%;transform:translateX(-50%);text-align:center;white-space:nowrap;color:var(--ink-soft,#6b5d52)"><span style="display:block;width:1px;height:${low ? 26 : 6}px;background:currentColor;margin:0 auto 2px"></span><b>${o.sub.split(' ')[0]}</b><br>${o.v}</span>` }).join('')}
       </div>
     </div>
   </div>`
