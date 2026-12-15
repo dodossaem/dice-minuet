@@ -30,3 +30,8 @@ dist-ssr
 
 # 참고용 완성본 (GitHub에 올리지 않음)
 reference/
+
+# AI 도구 스킬 파일 (앱과 상관없음, GitHub에 올리지 않음)
+.agents/
+.claude/
+skills-lock.json
