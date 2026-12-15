@@ -32,6 +32,85 @@ function ensure() {
 
 const freq = m => 440 * Math.pow(2, (m - 69) / 12);
 
+/* ---------- 치는·튕기는 악기: 음마다 소리를 미리 계산해 둠 ----------
+ * 실제 막대·줄처럼 배음마다 사라지는 빠르기가 다르고(높은 배음이 먼저 사라짐),
+ * 처음에 채로 치는 짧은 '탁' 소리가 들어감. 하프는 줄 튕김 방식(Karplus-Strong)으로 만듦.
+ * [배음 비율, 크기, 사라지는 시간(초)] */
+const MODAL = {
+  glock:    { oct: 2, click: 0.25, cut: 9000, parts: [[1, 1, 2.4], [2.76, 0.3, 0.7], [5.4, 0.12, 0.25], [8.93, 0.05, 0.1]] },
+  xylo:     { oct: 2, click: 0.45, cut: 7000, parts: [[1, 1, 0.42], [3, 0.35, 0.14], [6.0, 0.1, 0.05], [9.7, 0.04, 0.03]] },
+  marimba:  { oct: 1, click: 0.12, cut: 3500, parts: [[1, 1, 0.95], [4, 0.22, 0.18], [9.2, 0.04, 0.05]] },
+  musicbox: { oct: 2, click: 0.2, cut: 10000, parts: [[1, 1, 1.9], [2, 0.08, 0.9], [4.1, 0.18, 0.35], [10.2, 0.06, 0.08]] },
+};
+const pcmCache = {};
+function rendered(timbre, midi) {
+  const key = timbre + midi;
+  if (pcmCache[key]) return pcmCache[key];
+  const sr = ctx.sampleRate || 44100;
+  let buf;
+  if (timbre === 'harp') {
+    // 줄 튕김: 잡음 한 묶음을 줄 길이만큼 돌리며 조금씩 부드럽게 → 하프·기타 같은 소리
+    const f = freq(midi), len = Math.floor(sr * (midi < 55 ? 2.6 : 1.9));
+    buf = ctx.createBuffer(1, len, sr);
+    const d = buf.getChannelData(0), N = Math.max(2, Math.round(sr / f));
+    const ring = new Float32Array(N);
+    let prev = 0;
+    for (let i = 0; i < N; i++) { const r = Math.random() * 2 - 1; prev = prev * 0.55 + r * 0.45; ring[i] = prev; } // 손가락으로 뜯은 부드러운 시작
+    const loss = Math.pow(0.001, 1 / (f * (midi < 55 ? 2.4 : 1.7))); // 약 2초에 걸쳐 사라짐
+    let p = 0;
+    for (let i = 0; i < len; i++) {
+      const a = ring[p], b = ring[(p + 1) % N];
+      d[i] = a;
+      ring[p] = (a + b) * 0.5 * loss;
+      p = (p + 1) % N;
+    }
+  } else {
+    const m = MODAL[timbre], f = freq(midi) * m.oct;
+    const longest = Math.max(...m.parts.map(x => x[2]));
+    const len = Math.floor(sr * Math.min(3.2, longest * 3.2));
+    buf = ctx.createBuffer(1, len, sr);
+    const d = buf.getChannelData(0);
+    m.parts.forEach(([ratio, amp, dec]) => {
+      const fr = f * ratio;
+      if (fr > sr * 0.45) return;
+      const w = 2 * Math.PI * fr / sr, k = Math.exp(-1 / (dec * sr / 3)); // dec초 동안 약 1/20로 줄어듦
+      let e = amp;
+      for (let i = 0; i < len; i++) { d[i] += Math.sin(w * i) * e; e *= k; }
+    });
+    // 채로 치는 순간의 짧은 '탁' 소리 (5~8ms)
+    const cl = Math.floor(sr * 0.007);
+    let lp = 0;
+    const a = Math.min(0.95, m.cut / sr * 2 * Math.PI);
+    for (let i = 0; i < cl; i++) { lp += a * ((Math.random() * 2 - 1) - lp); d[i] += lp * m.click * (1 - i / cl); }
+    // 막 친 순간의 날카로운 시작을 아주 살짝 부드럽게
+    const att = Math.floor(sr * 0.0015);
+    for (let i = 0; i < att; i++) d[i] *= i / att;
+  }
+  // 크기를 맞춤
+  const d = buf.getChannelData(0);
+  let mx = 0;
+  for (let i = 0; i < d.length; i++) mx = Math.max(mx, Math.abs(d[i]));
+  if (mx > 0) for (let i = 0; i < d.length; i++) d[i] /= mx;
+  return (pcmCache[key] = buf);
+}
+
+/* 이어지는 악기의 배음 구성 (PeriodicWave): 배음 1,2,3...의 크기 */
+const SPECTRA = {
+  // 파이프 오르간: 8'·4'·2⅔'·2' 스톱을 함께 당긴 소리
+  organ:   [1, 0.7, 0.32, 0.42, 0.06, 0.18, 0.02, 0.12],
+  // 트럼펫: 배음이 많고 밝은 금관
+  trumpet: [1, 0.9, 0.78, 0.62, 0.5, 0.4, 0.3, 0.22, 0.15, 0.1, 0.07, 0.05],
+  // 바이올린: 톱니 모양에 가깝고, 3~5배음이 조금 강함(몸통 울림)
+  violin:  [1, 0.55, 0.62, 0.5, 0.42, 0.22, 0.2, 0.14, 0.12, 0.08, 0.07, 0.05, 0.04, 0.03],
+};
+const waveCache = {};
+function wave(name) {
+  if (waveCache[name]) return waveCache[name];
+  const h = SPECTRA[name], re = new Float32Array(h.length + 1), im = new Float32Array(h.length + 1);
+  h.forEach((a, i) => { im[i + 1] = a; });
+  return (waveCache[name] = ctx.createPeriodicWave(re, im));
+}
+
 /* ---------- 울림 (잔향) ---------- */
 // 잔향 길이(초), 줄어드는 빠르기, 섞는 양, 첫 반사까지의 시간
 const REVERB = {
@@ -118,11 +197,41 @@ function voice(midi, t, dur, o) {
     g.exponentialRampToValueAtTime(0.0001, end);
   };
 
+  // 주기 파형(PeriodicWave)으로 소리를 내는 발진기
+  const addWave = (name, mult, gain) => {
+    const os = ctx.createOscillator(); os.setPeriodicWave(wave(name)); os.frequency.value = f * mult;
+    const gg = ctx.createGain(); gg.gain.value = gain; os.connect(gg); gg.connect(filt); oscs.push(os);
+    return os;
+  };
+  // 시작하고 조금 뒤에 생기는 비브라토 (현악기·관악기 연주자처럼)
+  const vibrato = (rate, cents, delay, params) => {
+    const os = ctx.createOscillator(); os.type = 'sine'; os.frequency.value = rate;
+    const gg = ctx.createGain(); const depth = f * (Math.pow(2, cents / 1200) - 1);
+    gg.gain.setValueAtTime(0, t); gg.gain.setValueAtTime(0, t + delay); gg.gain.linearRampToValueAtTime(depth, t + delay + 0.25);
+    os.connect(gg); params.forEach(p => gg.connect(p)); oscs.push(os);
+  };
+  // 미리 계산한 소리(치는·튕기는 악기)
+  const pcm = (level) => {
+    const src = ctx.createBufferSource(); src.buffer = rendered(timbre, midi);
+    src.connect(filt); oscs.push(src);
+    filt.frequency.value = 18000;
+    g.setValueAtTime(level, t);
+    const natural = t + src.buffer.duration;
+    // 마지막 음은 끝까지, 다른 음은 다음 음들과 섞여 탁해지지 않게 적당히 자름
+    const keep = tail ? natural : Math.min(natural, t + Math.max(sound + 0.5, 0.6));
+    g.setValueAtTime(level, Math.max(t + 0.01, keep - 0.12));
+    g.linearRampToValueAtTime(0.0001, keep);
+    end = keep;
+  };
+
   if (timbre === 'violin') {
-    const a = add('sawtooth', 1, 0.5), b = add('sawtooth', 1.002, 0.25);
-    filt.frequency.value = 3200; filt.Q.value = 0.8;
-    lfo(5.6, f * 0.007, [a.frequency, b.frequency]);
-    sustained(peak * 0.8, 0.07, 0.2);
+    // 바이올린: 활로 긋는 부드러운 시작 + 늦게 들어오는 비브라토 + 몸통 울림(가운데 음역 강조)
+    const a = addWave('violin', 1, 0.55), b = addWave('violin', 1.0015, 0.2);
+    filt.frequency.value = 5200; filt.Q.value = 0.5;
+    const body = ctx.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = 2800; body.gain.value = 4; body.Q.value = 1;
+    filt.disconnect(); filt.connect(body); body.connect(out);
+    vibrato(5.8, 14, 0.12, [a.frequency, b.frequency]);
+    sustained(peak * 0.85, 0.09, 0.18);
   } else if (timbre === 'clarinet') {
     // 홀수 배음이 많은 소리: 사각파를 부드럽게 깎음
     const a = add('square', 1, 0.42);
@@ -131,32 +240,35 @@ function voice(midi, t, dur, o) {
     lfo(4.8, f * 0.003, [a.frequency]);
     sustained(peak * 0.85, 0.05, 0.12);
   } else if (timbre === 'trumpet') {
-    // 금관: 소리가 시작될 때 밝아졌다가 조금 가라앉음
-    add('sawtooth', 1, 0.55); add('sawtooth', 2, 0.12);
-    filt.Q.value = 1.5;
-    filt.frequency.setValueAtTime(600, t);
-    filt.frequency.linearRampToValueAtTime(Math.min(6000, f * 9), t + 0.05);
-    filt.frequency.linearRampToValueAtTime(Math.min(4000, f * 6), t + 0.25);
-    sustained(peak * 0.75, 0.035, 0.1);
+    // 트럼펫: 숨을 불어 넣는 순간 음이 살짝 아래에서 올라오고, 소리가 확 밝아졌다가 조금 가라앉음
+    const a = addWave('trumpet', 1, 0.6);
+    a.frequency.setValueAtTime(f * 0.985, t); a.frequency.linearRampToValueAtTime(f, t + 0.04);
+    filt.Q.value = 0.9;
+    filt.frequency.setValueAtTime(Math.min(1500, f * 3), t);
+    filt.frequency.linearRampToValueAtTime(Math.min(7000, f * 12), t + 0.04);
+    filt.frequency.linearRampToValueAtTime(Math.min(4500, f * 8), t + 0.3);
+    vibrato(5.2, 8, 0.25, [a.frequency]);
+    sustained(peak * 0.7, 0.03, 0.08);
   } else if (timbre === 'organ') {
-    // 파이프 오르간: 여러 배음을 겹친 소리, 누르는 동안 그대로 유지
-    add('sine', 1, 0.5); add('sine', 2, 0.3); add('sine', 3, 0.14); add('sine', 4, 0.1); add('sine', 0.5, 0.18);
-    filt.frequency.value = 6000;
-    sustained(peak * 0.75, 0.015, 0.08);
-  } else if (timbre === 'glock') {
-    // 글로켄슈필: 맑은 쇳소리, 오래 울림
-    add('sine', 1, 0.7); add('sine', 2.76, 0.22); add('sine', 5.4, 0.08);
-    filt.frequency.value = 12000;
-    struck(peak * 1.0, Math.min(2.4, 1.2 + sound * 0.5));
-  } else if (timbre === 'xylo') {
-    // 실로폰: 나무 막대, 짧고 또렷하게
-    add('sine', 1, 0.8); add('sine', 3, 0.25); add('sine', 6.2, 0.06);
-    filt.frequency.value = 9000;
-    struck(peak * 1.15, midi < 60 ? 0.45 : 0.3);
+    // 파이프 오르간: 여러 스톱을 겹친 소리, 누르는 동안 크기가 그대로이고 살짝 겹쳐 울림
+    addWave('organ', 1, 0.5); addWave('organ', 1.0012, 0.22);
+    filt.frequency.value = 7000;
+    // 파이프에 바람이 들어가는 짧은 '쉬익'(chiff): 시작할 때만 높은 배음이 잠깐 보임
+    const ch = add('sine', 3, 0); ch.disconnect();
+    const cg = ctx.createGain(); cg.gain.setValueAtTime(0.0001, t); cg.gain.linearRampToValueAtTime(0.12, t + 0.015); cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    ch.connect(cg); cg.connect(filt);
+    sustained(peak * 0.7, 0.03, 0.07);
+  } else if (timbre === 'glock' || timbre === 'xylo' || timbre === 'marimba' || timbre === 'musicbox' || timbre === 'harp') {
+    // 글로켄슈필(쇠막대)·실로폰(단단한 나무)·마림바(공명관이 있는 나무)·오르골(쇠 빗살)·하프(줄 튕김)
+    const lv = { glock: 0.95, xylo: 1.05, marimba: 1.15, musicbox: 0.95, harp: 1.1 }[timbre];
+    pcm(peak * lv);
   } else if (timbre === 'strings') {
-    add('sawtooth', 1, 0.5); add('sawtooth', 1.004, 0.35);
-    filt.frequency.value = 1800;
-    sustained(peak * 0.8, 0.09, 0.25);
+    // 현악 합주: 조금씩 다른 높이의 여러 현이 함께, 천천히 부풀어 오르는 시작
+    const a = add('sawtooth', 1, 0.3), b = add('sawtooth', 1.0045, 0.25), c = add('sawtooth', 0.9958, 0.25);
+    add('sawtooth', 0.5, 0.08);
+    filt.frequency.value = 2400; filt.Q.value = 0.4;
+    vibrato(5.1, 9, 0.15, [a.frequency]); vibrato(5.7, 9, 0.2, [b.frequency]); vibrato(4.8, 9, 0.18, [c.frequency]);
+    sustained(peak * 0.85, 0.16, 0.32);
   } else if (timbre === 'cello') {
     const a = add('sawtooth', 1, 0.55), b = add('sawtooth', 1.003, 0.3);
     add('sine', 0.5, 0.25);
