@@ -10,7 +10,7 @@ import { ARR_ELEMENTS, ARR_DEFAULTS, SCENES, normalizeSettings, buildSong, rando
 import { sceneOf, elOf, arrShort, changedKeys, EMOTIONS } from './labels.js'
 import { loadAll, save, latest, guardMe } from './data.js'
 import { render as renderStaff } from './notation.js'
-import { myRecordsHTML } from './mood.js'
+import { myRecordsHTML, recordsForElement } from './mood.js'
 import { celebrate } from './celebrate.js'
 import { sceneArt } from './sceneArt.js'
 import { catParade, emptyHTML } from './characters.js'
@@ -414,13 +414,16 @@ function step4(st, sceneId, last) {
       <div class="card-head"><h3>✍️ 바뀐 요소마다 이유를 써요</h3>
         <span class="pill reason-prog ${n >= NEED_REASONS ? 'ok' : ''}" id="reasonProg">이유 ${Math.min(n, NEED_REASONS)}/${NEED_REASONS}개</span></div>
       <p class="muted small">바뀐 요소 중 <b>${NEED_REASONS}개 이상</b>에 이유를 쓰면 제출할 수 있어요. 2차시 기록을 근거로 써 보세요. 아래 문장 도움을 눌러 시작해도 돼요.</p>
-      ${changed.map((k) => `
+      ${changed.map((k) => { const recs = recordsForElement(sameIn2([k])[0])
+        return `
         <div class="reason-box ${filled(st.reasons[k]) ? 'ok' : ''}" data-box="${k}">
           <label class="reason-label" for="reason-${k}">${elOf(k).icon} ${elOf(k).name}: <b>${arrShort(k, st.settings[k])}</b>
             <span class="muted small">(원곡: ${arrShort(k, ARR_DEFAULTS[k])})</span></label>
+          <p class="rec-hint small" style="margin:4px 0 6px;padding:6px 10px;border-radius:10px;background:var(--yellow-soft,#fff4d6)">📒 2차시 내 기록:
+            ${recs.length ? recs.map((r) => `<b>${esc(r.label)}</b> → ${esc(r.dir)}`).join(' · ') : '<span class="muted">이 요소는 2차시에 바꿔 본 기록이 없어요.</span>'}</p>
           <input id="reason-${k}" data-reason="${k}" value="${esc(st.reasons[k] || '')}" maxlength="200" placeholder="왜 이렇게 바꿨나요?">
-          <div class="help-chips">${HELP.map((h, i) => `<button type="button" class="chip sm" data-help="${k}" data-i="${i}">${h}</button>`).join('')}</div>
-        </div>`).join('')}
+          <div class="help-chips">${recs.map((r) => `<button type="button" class="chip sm" data-rec="${k}" data-text="${esc(`2차시에 ${r.label}(으)로 바꿨을 때 ${r.dir} 들려서 `)}">📒 ${esc(r.label)} 기록 넣기</button>`).join('')}${HELP.map((h, i) => `<button type="button" class="chip sm" data-help="${k}" data-i="${i}">${h}</button>`).join('')}</div>
+        </div>` }).join('')}
       <div class="btn-row">
         <button class="btn save" id="scSubmit" type="button" ${n >= NEED_REASONS && emotionOf(st) ? '' : 'disabled'}>📤 ${last ? '고쳐서 다시 제출하기' : '장면 음악 제출하기'}</button>
         <span class="muted small" id="submitHint">${hintText(st)}</span>
@@ -454,6 +457,17 @@ function bindStep4(p, st, sceneId, last) {
       input.focus()
       const at = input.value.indexOf('○○', input.value.length - add.length)
       if (at >= 0) input.setSelectionRange(at, at + 2)
+      update()
+    }
+  })
+  // 2차시 기록 넣기: 그 요소의 기록을 근거 문장으로 시작
+  $$('[data-rec]', p).forEach((b) => {
+    b.onclick = () => {
+      const input = $(`[data-reason="${b.dataset.rec}"]`, p)
+      input.value = (input.value.trim() ? input.value.trim() + ' ' : '') + b.dataset.text
+      st.reasons[b.dataset.rec] = input.value
+      input.focus()
+      input.setSelectionRange(input.value.length, input.value.length)
       update()
     }
   })

@@ -40,6 +40,12 @@ function lastByKey(list) {
   return Object.values(last)
 }
 
+// 3차시 이유 쓰기: 한 요소의 2차시 기록 (바꾼 값, 느낌이 움직인 방향)
+export function recordsForElement(el) {
+  return lastByKey(myExperiments()).filter((e) => e.element === el)
+    .map((e) => ({ label: short(e.element, e.value), dir: direction(e.x - e.ox, e.y - e.oy) }))
+}
+
 /* 나의 요소 기록 (3차시 장면 음악에서도 편곡 근거로 보여 줌)
  * highlight: 3차시에서 지금 바꾼 요소들 — 같은 요소의 기록을 강조하고 위로 올림 */
 export function myRecordsHTML(compact, highlight) {
