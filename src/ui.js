@@ -81,3 +81,13 @@ export function diceSVG(n, cls) {
     : '<text x="20" y="27" text-anchor="middle" class="q">?</text>'
   return `<svg viewBox="0 0 40 40" class="dice ${cls || ''}" aria-hidden="true"><rect x="1.5" y="1.5" width="37" height="37" rx="9"/>${pips}</svg>`
 }
+
+/* 1차시 주사위 판의 3D 주사위: 정육면체 6면을 CSS로 세우고, 나온 눈이 앞을 보도록 돌려 둡니다.
+ * 굴릴 때는 .dice-btn에 rolling 클래스를 붙이면 game.css가 0.8초 동안 튀며 돌다가 이 각도에서 멈춥니다. */
+const FACE_TURN = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] }
+export function dice3D(n) {
+  const [rx, ry] = FACE_TURN[n] || [0, 0]
+  const face = (k) =>
+    `<span class="face f${k}">${!n && k === 1 ? '<span class="q">?</span>' : PIPS[k].map(([x, y]) => `<i style="grid-area:${y}/${x}"></i>`).join('')}</span>`
+  return `<span class="cube${n ? '' : ' blank'}" style="--rx:${rx}deg;--ry:${ry}deg" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(face).join('')}</span>`
+}

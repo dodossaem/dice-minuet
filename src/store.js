@@ -12,7 +12,7 @@
  */
 import { collection, addDoc, getDocs, query, where } from 'firebase/firestore'
 import { db } from './firebase.js'
-import { DEFAULT_SETTINGS, SCENES, randomChoices } from './music.js'
+import { ARR_DEFAULTS, randomChoices } from './music.js'
 
 /* ---------- Firestore (db가 없으면 체험 모드) ---------- */
 export function mode() {
@@ -73,34 +73,34 @@ export function seedDemo(classCode) {
   const members = [1, 2, 3, 4];
   const t0 = Date.now() - 86400000;
   const base = { classCode, sample: true };
-  const D = DEFAULT_SETTINGS;
+  const D = ARR_DEFAULTS;
 
   const plans = {
-    chase:    { emotion: '긴장된', settings: { tempo: 'fast', mode: 'minor', dyn: 'f', reg: 'mid', timbre: 'strings', acc: 'arp' },
-      reasons: { tempo: '내 기록에서 빠르게 했을 때 가장 긴장되는 쪽으로 움직였다.', mode: '단조로 바꾸니 쫓기는 불안한 느낌이 났다.', dyn: '세게 하면 숨이 차는 느낌이 커졌다.', timbre: '현악기 소리가 영화 추격 장면 같았다.', acc: '분산화음이 발걸음처럼 계속 움직였다.' } },
-    horror:   { emotion: '무서운', settings: { tempo: 'mid', mode: 'minor', dyn: 'p', reg: 'low', timbre: 'strings', acc: 'sustain' },
-      reasons: { mode: '단조로 바꾸면 어두워졌다.', dyn: '여리게 해서 몰래 다가오는 느낌을 냈다.', reg: '낮게 하면 무겁고 무서워졌다.', timbre: '현악기가 으스스했다.', acc: '반주를 길게 끌어서 긴장이 풀리지 않게 했다.' } },
-    morning:  { emotion: '평화로운', settings: { tempo: 'mid', mode: 'major', dyn: 'p', reg: 'high', timbre: 'musicbox', acc: 'arp' },
-      reasons: { dyn: '여리게 해서 조용한 아침 같았다.', reg: '높은 음이 햇살처럼 밝았다.', timbre: '오르골 소리가 편안했다.', acc: '분산화음이 새소리처럼 들렸다.' } },
-    farewell: { emotion: '슬픈', settings: { tempo: 'slow', mode: 'minor', dyn: 'p', reg: 'mid', timbre: 'piano', acc: 'sustain' },
-      reasons: { tempo: '느리게 하니 천천히 걸어가는 느낌이었다.', mode: '단조로 하니 슬퍼졌다.', dyn: '여리게 해서 조용히 인사하는 느낌을 냈다.', acc: '반주를 길게 해서 여운이 남게 했다.' } },
-    festival: { emotion: '신나는', settings: { tempo: 'fast', mode: 'major', dyn: 'f', reg: 'mid', timbre: 'chip', acc: 'waltz' },
-      reasons: { tempo: '빠르게 하니 뛰어다니는 느낌이었다.', dyn: '세게 해서 들뜬 분위기를 냈다.', timbre: '8비트 소리가 게임처럼 신났다.' } },
-    mystery:  { emotion: '신비로운', settings: { tempo: 'slow', mode: 'major', dyn: 'p', reg: 'high', timbre: 'musicbox', acc: 'sustain' },
-      reasons: { tempo: '느리게 해서 조심스럽게 걷는 느낌을 냈다.', reg: '높게 하니 반짝이는 빛 같았다.', timbre: '오르골 소리가 신비로웠다.', acc: '반주를 길게 해서 안개처럼 퍼지게 했다.' } }
+    musicbox:    { emotion: '신비로운', settings: { tempo: 132, dyn: 'p', art: 'staccato', melReg: 'high', timbre: 'musicbox', accTimbre: 'harp', rev: 'room' },
+      reasons: { tempo: '빠르게 해서 인형이 빙글빙글 도는 느낌을 냈다.', art: '스타카토로 끊으니 태엽 인형이 톡톡 움직이는 것 같았다.', melReg: '한 옥타브 위로 하니 작고 귀여운 느낌이 났다.', timbre: '오르골 소리 그대로가 장면에 딱 맞았다.', accTimbre: '하프 반주가 반짝이는 상자 같았다.', rev: '작은 방 울림으로 상자 안에서 울리는 느낌을 냈다.' } },
+    rainbye:     { emotion: '슬픈', settings: { tempo: 76, dyn: 'mf', dynChange: 'dim', art: 'legato', mode: 'relminor', timbre: 'violin', accTimbre: 'strings', acc: 'sustain', rev: 'room' },
+      reasons: { tempo: '느리게 해서 천천히 걸어가는 느낌을 냈다.', dynChange: '점점 여리게 해서 친구가 멀어지는 것 같게 했다.', art: '레가토로 이어서 아쉬운 마음이 이어지게 했다.', mode: '가단조로 하니 슬퍼졌다.', timbre: '바이올린 소리가 쓸쓸했다.' } },
+    ball:        { emotion: '웅장한', settings: { tempo: 132, dyn: 'ff', timbre: 'trumpet', accTimbre: 'strings', rev: 'hall' },
+      reasons: { tempo: '빠르게 해서 춤추는 발걸음처럼 했다.', dyn: '아주 세게 해서 화려한 느낌을 냈다.', timbre: '트럼펫이 궁전 연주 같았다.', accTimbre: '현악 합주가 궁전 오케스트라 같았다.', rev: '큰 홀 울림으로 넓은 궁전을 표현했다.' } },
+    mansion:     { emotion: '무서운', settings: { tempo: 52, dyn: 'pp', mode: 'cminor', melReg: 'low', timbre: 'organ', accTimbre: 'organ', acc: 'sustain', rev: 'cave' },
+      reasons: { mode: '다단조로 바꾸면 어두워졌다.', dyn: '아주 여리게 해서 몰래 걷는 느낌을 냈다.', melReg: '한 옥타브 아래로 하면 무겁고 무서워졌다.', timbre: '오르간 소리가 낡은 저택 같았다.', rev: '동굴 울림이 텅 빈 복도처럼 들렸다.' } },
+    latemorning: { emotion: '긴장된', settings: { tempo: 168, dyn: 'p', dynChange: 'cresc', art: 'staccato', timbre: 'xylo', accTimbre: 'marimba' },
+      reasons: { tempo: '아주 빠르게 해서 허둥지둥 뛰는 느낌을 냈다.', dynChange: '점점 세게 해서 점점 급해지게 했다.', art: '스타카토가 종종걸음처럼 들렸다.', timbre: '실로폰 소리가 통통 튀었다.', accTimbre: '마림바 반주가 발걸음 같았다.' } },
+    snowforest:  { emotion: '평화로운', settings: { tempo: 76, dyn: 'p', art: 'legato', melReg: 'high', timbre: 'glock', accTimbre: 'harp', acc: 'arp', rev: 'hall' },
+      reasons: { tempo: '느리게 해서 조용히 걷는 느낌을 냈다.', dyn: '여리게 해서 고요하게 했다.', melReg: '높은 음이 눈송이처럼 들렸다.', timbre: '글로켄슈필 소리가 눈 내리는 것 같았다.', acc: '펼침화음이 눈이 사르르 내리는 것 같았다.', rev: '울림을 넣어 넓은 숲을 표현했다.' } }
   };
   // 헷갈리기 쉬운 장면과, 그때 듣는 사람이 남기는 이유
   const confuse = {
-    chase:    { alt: 'horror', p: 0.35, fb: [['mode', '단조라서 쫓긴다기보다 무서운 느낌이 먼저 들었다.'], ['timbre', '현악기 소리가 공포 영화 같았다.'], ['timbre', '나는 공포 영화를 자주 봐서 현악기만 나오면 무섭게 느껴진다.'], ['acc', '분산화음이 발소리보다 누가 몰래 다가오는 소리 같았다.']] },
-    horror:   { alt: 'farewell', p: 0.4, fb: [['dyn', '여리고 조용해서 무섭다기보다 슬프게 들렸다.'], ['acc', '길게 끄는 반주가 이별 장면처럼 들렸다.'], ['reg', '낮은 소리가 나한테는 무섭기보다 차분하게 느껴졌다.']] },
-    morning:  { alt: 'mystery', p: 0.35, fb: [['timbre', '오르골 소리가 신비로운 숲 같았다.'], ['reg', '높은 음이 반짝여서 신비롭게 들렸다.'], ['timbre', '오르골은 동화 속 장면이 떠올라서 아침보다 신비로웠다.']] },
-    farewell: { alt: 'horror', p: 0.2, fb: [['mode', '단조가 어두워서 무섭게 들렸다.'], ['acc', '반주가 계속 끌려서 불안했다.']] },
-    festival: { alt: 'chase', p: 0.15, fb: [['tempo', '너무 빨라서 쫓기는 느낌이 들었다.'], ['timbre', '8비트 소리가 게임에서 도망칠 때 음악 같았다.']] },
-    mystery:  { alt: 'morning', p: 0.3, fb: [['mode', '장조라서 신비롭다기보다 밝은 아침 같았다.'], ['reg', '높은 음이 상쾌해서 아침처럼 들렸다.']] }
+    musicbox:    { alt: 'snowforest', p: 0.3, fb: [['timbre', '오르골 소리가 눈송이 내리는 것처럼 들렸다.'], ['melReg', '높은 음이 반짝여서 겨울 숲 같았다.'], ['rev', '울림이 있어서 넓은 곳처럼 느껴졌다.']] },
+    rainbye:     { alt: 'mansion', p: 0.3, fb: [['mode', '단조라서 슬프기보다 으스스했다.'], ['timbre', '바이올린 소리가 무섭게 들렸다.'], ['timbre', '나는 공포 영화를 자주 봐서 현악기 소리만 나오면 무섭게 느껴진다.']] },
+    ball:        { alt: 'award', p: 0.35, fb: [['dyn', '아주 세고 화려해서 시상식 같았다.'], ['rev', '큰 홀 울림이 체육관 같았다.'], ['tempo', '빨라서 신나는 축하 장면 같았다.']] },
+    mansion:     { alt: 'rainbye', p: 0.25, fb: [['tempo', '느려서 무섭기보다 슬펐다.'], ['timbre', '오르간이 슬픈 노래 같았다.']] },
+    latemorning: { alt: 'award', p: 0.3, fb: [['tempo', '아주 빨라서 운동회 같았다.'], ['dynChange', '점점 세져서 응원하는 느낌이었다.']] },
+    snowforest:  { alt: 'hammock', p: 0.4, fb: [['tempo', '느리고 조용해서 잠드는 장면 같았다.'], ['timbre', '하프 소리가 자장가처럼 들렸다.'], ['acc', '펼침화음이 해먹이 흔들리는 것 같았다.']] }
   };
 
   const recs = { arrangements: [], guesses: [], feedback: [] };
-  const scenes = SCENES.map(s => s.id);
+  const scenes = Object.keys(plans);
   const fbTurn = {};   // 이유를 돌아가며 골라 같은 문장이 반복되지 않게 함
   groups.forEach((g, gi) => {
     const sc = scenes[gi], pl = plans[sc];

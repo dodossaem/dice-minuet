@@ -16,3 +16,17 @@ table.cmp { border-collapse: collapse; width: 100%; font-size: .88rem; }
 .foot a { color: var(--primary); }
 .warn-box { background: var(--red-soft); border-left: 6px solid var(--coral); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
 .warn-box ul { margin: 6px 0 0; padding-left: 20px; }
+
+/* 로그인 화면: 선생님(Google) / 심사위원(입장 코드) */
+hr.split { border: 0; border-top: 1px solid var(--line); margin: 20px 0 16px; }
+.code-form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.code-form input { width: 12em; text-align: center; font-size: 1.15rem; letter-spacing: .12em; text-transform: uppercase; font-family: ui-monospace, Consolas, monospace; }
+.narrow .warn-box { text-align: left; }
+
+/* 심사위원 입장 코드 카드 (선생님만) */
+.access-card.on { border-left: 6px solid var(--primary); }
+.access-row { display: flex; gap: 12px 28px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+.access-row select { width: auto; }
+.access-code { font-family: ui-monospace, Consolas, monospace; font-size: 1.6rem; font-weight: 800; letter-spacing: .1em; color: var(--primary); user-select: all; }
+.role-tag { background: var(--primary-soft); color: var(--primary); border-radius: 999px; padding: 4px 12px; font-weight: 700; }
+.access-note { background: var(--primary-soft); }

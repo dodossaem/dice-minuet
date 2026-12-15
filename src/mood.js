@@ -7,6 +7,7 @@ import { state, who } from './state.js'
 import { ELEMENTS, buildSong } from './music.js'
 import { elOf, short, direction } from './labels.js'
 import { loadAll, save, melodyOrRandom, guardMe } from './data.js'
+import { cat, emptyHTML } from './characters.js'
 
 /* ---------- 감정 지도 ---------- */
 const MAP = 300
@@ -39,11 +40,15 @@ function lastByKey(list) {
   return Object.values(last)
 }
 
-/* 나의 요소 기록 (3차시 장면 음악에서도 편곡 근거로 보여 줌) */
-export function myRecordsHTML(compact) {
+/* 나의 요소 기록 (3차시 장면 음악에서도 편곡 근거로 보여 줌)
+ * highlight: 3차시에서 지금 바꾼 요소들 — 같은 요소의 기록을 강조하고 위로 올림 */
+export function myRecordsHTML(compact, highlight) {
   const mine = myExperiments()
-  if (!mine.length) return '<p class="muted">아직 2차시 기록이 없어요. 🎨 분위기 바꾸기에서 요소를 바꿔 들어 보세요.</p>'
-  return `<ul class="rec-list ${compact ? 'compact' : ''}">${lastByKey(mine).map((e) => {
+  if (!mine.length) return emptyHTML('아직 2차시 기록이 없어요. 🎨 분위기 바꾸기에서 요소를 바꿔 들어 보세요.')
+  const hl = new Set(highlight || [])
+  const recs = lastByKey(mine)
+  if (hl.size) recs.sort((a, b) => hl.has(b.element) - hl.has(a.element))
+  return `<ul class="rec-list ${compact ? 'compact' : ''}">${recs.map((e) => {
     const dx = e.x - e.ox
     const dy = e.y - e.oy
     let pred = ''
@@ -52,7 +57,7 @@ export function myRecordsHTML(compact) {
       const same = guess === direction(dx, dy)
       pred = `<span class="pred ${same ? 'ok' : ''}">${same ? '예상과 같음' : '예상: ' + guess}</span>`
     }
-    return `<li><span class="rec-el">${elOf(e.element).icon} ${short(e.element, e.value)}</span><span class="rec-dir">→ ${direction(dx, dy)}</span>${compact ? '' : pred}</li>`
+    return `<li class="${hl.has(e.element) ? 'hl' : ''}">${hl.has(e.element) ? '<span class="hl-tag">지금 바꾼 요소</span>' : ''}<span class="rec-el">${elOf(e.element).icon} ${short(e.element, e.value)}</span><span class="rec-dir">→ ${direction(dx, dy)}</span>${compact ? '' : pred}</li>`
   }).join('')}</ul>`
 }
 
@@ -92,6 +97,7 @@ export async function renderMood() {
         <div class="card ${origin ? '' : 'locked'}">
           <div class="card-head"><h3>🔀 하나만 바꿔서 듣기 <span class="pill">${tried.size}개 해 봄</span></h3>
             <label class="switch"><input type="checkbox" id="predictToggle" ${m.predict ? 'checked' : ''}> 바꾸기 전에 예상해 보기 (선택)</label></div>
+          ${origin ? '' : '<p class="lock-note">🔒 먼저 원곡을 듣고, 느낌을 지도에 찍어 주세요</p>'}
           <div class="changes">
             ${ELEMENTS.map((e) => `<div class="chg-row"><span class="chg-name">${e.icon} ${e.name}</span>
               ${e.options.slice(1).map((o) => {
@@ -104,7 +110,8 @@ export async function renderMood() {
         </div>
       </div>
       <div>
-        <div class="card sticky">
+        <div class="card sticky has-cat">
+          <span class="edge-cat">${cat('sola', 'think')}</span>
           <div class="map-prompt">${prompt}</div>
           ${moodMapSVG('mapMine', arrows + orgDot + predDot)}
           <p class="muted small center">지도를 눌러 느낌을 찍어요</p>

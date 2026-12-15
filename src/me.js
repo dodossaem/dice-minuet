@@ -77,7 +77,12 @@ export function openMe() {
 }
 
 export function updateMe() {
-  $('#meBtn').textContent = state.me ? `${state.me.classCode} · ${who()}` : '반·모둠 정하기'
+  // 휴대폰에서는 반 코드를 숨기고 '1모둠-2번'만 보여 줌 (화면 읽기에는 전체를 알려 줌)
+  const btn = $('#meBtn')
+  btn.innerHTML = state.me
+    ? `<span class="me-class">${esc(state.me.classCode)} · </span>${esc(who())}`
+    : '반·모둠<span class="me-class"> 정하기</span>'
+  btn.setAttribute('aria-label', state.me ? `${state.me.classCode} ${who()}, 바꾸기` : '반·모둠 정하기')
   const badge = $('#modeBadge')
   if (Store.mode() !== 'local') {
     badge.textContent = '☁️ 반 전체 공유 중'

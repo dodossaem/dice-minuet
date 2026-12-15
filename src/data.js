@@ -14,6 +14,7 @@ export async function load(col) {
     toast('데이터를 불러오지 못했어요.')
     state.cache[col] = state.cache[col] || []
   }
+  window.dispatchEvent(new Event('dsm:data')) // 보드판 도장 새로 고침
   return state.cache[col]
 }
 export const loadAll = (cols) => Promise.all(cols.map(load))
@@ -32,6 +33,7 @@ export async function save(col, data) {
       ...data,
     })
     ;(state.cache[col] = state.cache[col] || []).push(rec)
+    window.dispatchEvent(new Event('dsm:data'))
     return rec
   } catch (e) {
     console.error(e)
